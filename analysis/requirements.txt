@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+tifffile
+pillow
+pandas
+antspyx      # only for the Duke non-rigid map (ants_duke.py, ants_duke_export.py)
+# also needs poppler (pdftoppm, pdftotext) on the PATH for the Paxinos plates

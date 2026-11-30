@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use these numbers or code, please cite them as below."
+title: "The Allen CCF is not a stereotaxic atlas: tilt and scaling between the Allen CCF and stereotaxic coordinates"
+authors:
+  - family-names: Fabre
+    given-names: Julie
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/Julie-Fabre/allen-ccf-stereotaxic"
+keywords:
+  - Allen CCF
+  - stereotaxic coordinates
+  - Neuropixels
+  - probe targeting
+  - mouse brain atlas
