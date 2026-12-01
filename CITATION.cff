@@ -5,9 +5,17 @@ authors:
   - family-names: Fabre
     given-names: Julie
 type: software
-version: 1.0.0
+version: "0.2"
+doi: 10.5281/zenodo.24667254
 license: MIT
 repository-code: "https://github.com/Julie-Fabre/allen-ccf-stereotaxic"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24667254
+    description: "Concept DOI (all versions, resolves to the latest)"
+  - type: doi
+    value: 10.5281/zenodo.24667255
+    description: "Version 0.1"
 keywords:
   - Allen CCF
   - stereotaxic coordinates

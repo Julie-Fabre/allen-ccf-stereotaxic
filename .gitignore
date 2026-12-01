@@ -6,6 +6,6 @@ analysis/duke_ants/
 analysis/sag_plates/
 analysis/figures/
 analysis/data/
-*.nii.gz
+analysis/**/*.nii.gz
 __pycache__/
 .DS_Store

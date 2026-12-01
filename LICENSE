@@ -22,3 +22,8 @@ SOFTWARE.
 
 The text and figures in this repository (README.md, images/) are licensed
 under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+The stereotaxic atlas files in atlas/ are derived from the Allen Mouse Brain CCFv3
+(Allen Institute terms of use: research and non-commercial use, with citation) and the
+Duke DMBA (CC BY-NC-SA 4.0). They are licensed under CC BY-NC-SA 4.0:
+https://creativecommons.org/licenses/by-nc-sa/4.0/

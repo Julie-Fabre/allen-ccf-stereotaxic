@@ -1,6 +1,7 @@
 """2x2: Paxinos sagittal plate, Duke, Perens, and the recommended transform, each with its 1 mm stereotaxic grid
 (solid coronal, dashed horizontal) and brain outline, warped onto the same Allen sagittal slice."""
-import os, json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import os, json, numpy as np
+from plot_style import plt, panel
 from scipy import ndimage as ndi
 from scipy.interpolate import RegularGridInterpolator as RGI
 os.environ['FULL'] = '1'
@@ -46,21 +47,19 @@ Xp = perens_inverse(np.c_[AP.ravel(), DV.ravel(), np.full(AP.size, 5.7 + LAT)]) 
 mp = ndi.map_coordinates(Pl.astype(np.uint8), Xp.T, order=0, mode='constant', cval=0).reshape(AP.shape) > 0
 def outline_pts(mask):
     e = mask & ~ndi.binary_erosion(mask); r, c = np.nonzero(e); return c * 0.025, r * 0.025
-PANELS = [('Franklin & Paxinos sagittal plate (one fixed brain)', g_pax, (Ypax[:, 0], Ypax[:, 1]), '#e08a3a', (-8.0, 4.0)),
-          ('Duke in-skull MRI', g_duke, md, '#ffc21a', (-7.5, 4.0)),
-          ('Perens in-skull MRI', g_per, mp, '#5ab4ff', (-7.5, 4.0)),
-          (f'Recommended: MRI scaling + {m:.1f}° tilt (in-skull average), standard bregma', g_rec, None, '#ffffff', (-8.0, 4.0))]
-fig, axs = plt.subplots(2, 2, figsize=(14, 9.2))
-for ax, (title, g, out, col, (blo, bhi)) in zip(axs.ravel(), PANELS):
+PANELS = [('Paxinos (sagittal plate)', g_pax, (Ypax[:, 0], Ypax[:, 1]), '#e08a3a', (-8.0, 4.0)),
+          ('Duke MRI', g_duke, md, '#ffc21a', (-7.5, 4.0)),
+          ('Perens MRI', g_per, mp, '#5ab4ff', (-7.5, 4.0)),
+          (f'Single tilt ({m:.1f}°)', g_rec, None, '#ffffff', (-8.0, 4.0))]
+fig, axs = plt.subplots(2, 2, figsize=(7.0, 4.4))
+for n, (ax, (title, g, out, col, (blo, bhi))) in enumerate(zip(axs.ravel(), PANELS)):
     ax.imshow(np.clip(img / 450, 0, 1), cmap='gray', extent=[0, 13.2, 8, 0], vmin=-0.1, vmax=1.05)
-    if isinstance(out, np.ndarray): ax.contour(AP, DV, ndi.binary_opening(out, iterations=2).astype(float), [0.5], colors=[col], linewidths=1.3)
-    elif out is not None: ax.scatter(out[0], out[1], s=1.2, c=col, lw=0)
+    if isinstance(out, np.ndarray): ax.contour(AP, DV, ndi.binary_opening(out, iterations=2).astype(float), [0.5], colors=[col], linewidths=0.8)
+    elif out is not None: ax.scatter(out[0], out[1], s=0.3, c=col, lw=0)
     for b in np.arange(np.ceil(blo), bhi + 0.01, 1.0):
-        x, y = g(np.full(60, b), np.linspace(0, 6.5, 60)); ax.plot(x, y, c=col, lw=1.1)
-        if b in (0.0,): ax.text(x[0], y[0] - 0.15, 'bregma', color=col, fontsize=8, ha='center')
+        x, y = g(np.full(60, b), np.linspace(0, 6.5, 60)); ax.plot(x, y, c=col, lw=0.7)
     for d in np.arange(0, 7.01, 1.0):
-        x, y = g(np.linspace(blo - 0.5, bhi + 0.5, 90), np.full(90, d)); ax.plot(x, y, c=col, lw=0.7, ls='--')
-    ax.set_xlim(0, 13.2); ax.set_ylim(8, -0.3); ax.set_xticks([]); ax.set_yticks([]); ax.set_title(title, loc='left', fontsize=10)
-fig.text(0.01, 0.008, f'Allen template, sagittal slice {LAT:.2f} mm from the midline. Each atlas\'s 1 mm stereotaxic grid (solid: coronal lines; dashed: horizontal lines) and its brain outline (dots / line), mapped onto Allen.\n'
-         'Paxinos: smooth 2D fit of the plate. Duke: 3D non-rigid map. Perens: 3D piecewise-affine map.', fontsize=7.8, color='#444')
-fig.tight_layout(rect=(0, 0.045, 1, 1)); fig.savefig('figures/grid_summary.png', dpi=115); print('ok')
+        x, y = g(np.linspace(blo - 0.5, bhi + 0.5, 90), np.full(90, d)); ax.plot(x, y, c=col, lw=0.5, ls='--')
+    ax.set_xlim(0, 13.2); ax.set_ylim(8, -0.3); ax.axis('off'); ax.set_title(title, loc='left'); panel(ax, 'abcd'[n])
+    ax.plot([0.5, 2.5], [7.6, 7.6], c='w', lw=1.5)
+fig.tight_layout(); fig.savefig('figures/grid_summary.png'); print('ok')
