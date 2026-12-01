@@ -1,7 +1,5 @@
 # The Allen CCF is not a stereotaxic atlas
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24667254.svg)](https://doi.org/10.5281/zenodo.24667254)
-
 Probe-planning tools (Neuropixels Trajectory Explorer, Pinpoint, HERBS, pixelmap) work in the Allen CCF, but the CCF isn't in stereotaxic space. It has no bregma or lambda, it is about 13% taller in DV than a live brain, and it isn't levelled on bregma and lambda, so its coronal planes are tilted relative to stereotaxic ones. The tools correct for this with a scaling and a tilt. This repository measures that tilt against brains imaged inside the skull, and provides a stereotaxic version of the Allen atlas.
 
 
