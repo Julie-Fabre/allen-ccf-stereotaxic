@@ -25,39 +25,6 @@ The Allen CCFv3 template and labels, resampled so that the origin is bregma at t
 
 Files, coordinates, checks and licence (CC BY-NC-SA 4.0) are in [`atlas/README.md`](./atlas/README.md).
 
-## Recommended values
-
-> - **Bregma:** the standard estimate (CCF 10 µm voxel ML 570.5, AP 520, DV 44).
-> - **Scaling:** Toronto MRI (AP 1.031, ML 0.952, DV 0.885).
-> - **Tilt:** **4.5° measured in the Allen CCF.**
->   - Pinpoint (tilts before rescaling): 4.5°
->   - Trajectory Explorer and pixelmap (tilt after rescaling): 5.3°
-> - **Best of all:** check against your own histology (planned vs reconstructed probe tracks).
-
-## What the references show
-
-<img src="./images/tilt_summary.png" width="100%">
-
-*Tilt of stereotaxic coronal (a) and horizontal (b) planes relative to the Allen CCF, measured in CCF units before rescaling. Coronal: positive means the ventral end of the plane lies further posterior in Allen. Horizontal: negative means the plane rises going posterior. Paxinos: median of five sagittal plates; the band spans the middle three. IBL: mean of 99 probes; the bar spans the lab means. Curves smoothed over 0.75 mm.*
-
-- **In-skull MRI atlases:** [Duke](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042906/) and [Perens](https://doi.org/10.1007/s12021-023-09623-9), both levelled on bregma and lambda from micro-CT. Averaged, their coronal planes are tilted about 5° to Allen at the front and about 3° in the hindbrain, 4.5° on average.
-- **IBL probe tracks:** about 5° at bregma −2, with large variation between probes and labs ([IBL et al. 2025, figure 2f](https://elifesciences.org/articles/100840)).
-- **Franklin & Paxinos sagittal plates:** similar at the front, decreasing to about −5° by bregma −7.
-
-<img src="./images/grid_summary.png" width="100%">
-
-*Each reference's 1 mm stereotaxic grid (solid: coronal planes; dashed: horizontal planes) and brain outline on the same Allen sagittal slice (0.96 mm lateral). Scale bar: 2 mm.*
-
-## Coronal vs horizontal planes
-
-<img src="./images/coronal_vs_horizontal.png" width="100%">
-
-*Stereotaxic grid drawn in Allen coordinates (sagittal view, anterior left). Angles are exaggerated 3× so the difference is visible.*
-
-If Allen were simply rotated, the stereotaxic grid would turn rigidly. Instead it is a slight parallelogram:
-
-- **Vertical lines** (coronal planes) lean about 4.5°. They set how a vertical probe drifts in AP with depth: about 0.4 mm at 5 mm.
-- **Horizontal lines** slope about 6–7°, and about 10° at the front. They set depth errors away from bregma.
 
 
 ## Notes
@@ -65,18 +32,8 @@ If Allen were simply rotated, the stereotaxic grid would turn rigidly. Instead i
 - **Units.** Angles are measured in the Allen CCF before rescaling. Tools that tilt after rescaling need a larger number: tan(tool angle) = tan(Allen angle) × AP scale ÷ DV scale.
 - **Scaling.** Duke agrees with the Toronto DV scaling (0.890 vs 0.885). Perens can't be used for size: its final registration to Allen leaves it at Allen's size.
 - **Caveats.** There are only two in-skull datasets, both averages of adult C57BL/6 mice. Overall tilt is uncertain by about ±2°, depending on how bregma and lambda are placed. Individual animals vary by a few hundred µm.
-- **Methods.** The in-skull atlases were registered to Allen in 3D using about 40 shared regions, with Duke also mapped non-rigidly (ANTs). The Paxinos sagittal plates (lateral 0.48–1.44 mm) were fitted in 2D with a tilt that varies smoothly along AP. Details are in [`analysis/`](./analysis); the Paxinos atlas is copyrighted and not included.
+- **Methods.** The in-skull atlases were registered to Allen in 3D using about 40 shared regions, with Duke also mapped non-rigidly (ANTs).
 
-## How to cite
-
-> Fabre J. *The Allen CCF is not a stereotaxic atlas: tilt and scaling between the Allen CCF and stereotaxic coordinates.* Zenodo. https://doi.org/10.5281/zenodo.24667254
-
-Please also cite the sources:
-- [Wang et al. 2020](https://doi.org/10.1016/j.cell.2020.04.007) (Allen CCFv3)
-- [Mansour et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042906/) (Duke DMBA)
-- [Perens et al. 2023](https://doi.org/10.1007/s12021-023-09623-9)
-- [Qiu et al. 2018](https://www.nature.com/articles/s41467-018-04921-2)
-- [IBL et al. 2025](https://elifesciences.org/articles/100840)
 
 ## License
 
