@@ -43,7 +43,6 @@ Files, coordinates, checks and licence (CC BY-NC-SA 4.0) are in [`atlas/README.m
 - **In-skull MRI atlases:** [Duke](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042906/) and [Perens](https://doi.org/10.1007/s12021-023-09623-9), both levelled on bregma and lambda from micro-CT. Averaged, their coronal planes are tilted about 5° to Allen at the front and about 3° in the hindbrain, 4.5° on average.
 - **IBL probe tracks:** about 5° at bregma −2, with large variation between probes and labs ([IBL et al. 2025, figure 2f](https://elifesciences.org/articles/100840)).
 - **Franklin & Paxinos sagittal plates:** similar at the front, decreasing to about −5° by bregma −7.
-- **A single tilt is enough:** a full average of the two in-skull maps (same size and bregma) differs from a single 4.5° tilt by under about 0.15 mm. The choice of bregma matters more: estimates differ by up to about 0.5 mm.
 
 <img src="./images/grid_summary.png" width="100%">
 
@@ -60,7 +59,6 @@ If Allen were simply rotated, the stereotaxic grid would turn rigidly. Instead i
 - **Vertical lines** (coronal planes) lean about 4.5°. They set how a vertical probe drifts in AP with depth: about 0.4 mm at 5 mm.
 - **Horizontal lines** slope about 6–7°, and about 10° at the front. They set depth errors away from bregma.
 
-A single tilt (5.3° in the Explorer) matches the first and comes within about 0.2° of the second, so the remaining difference is 0.1–0.2 mm, at the very front of the brain.
 
 ## Notes
 
