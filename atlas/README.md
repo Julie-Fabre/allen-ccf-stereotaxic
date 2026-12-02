@@ -1,13 +1,13 @@
-# Allen CCFv3 in stereotaxic coordinates (in-skull MRI average)
+# Allen CCFv3 in stereotaxic coordinates (Duke shape, in-skull mean tilt)
 
 The Allen CCFv3 average template and annotation, resampled into stereotaxic coordinates.
 
 | File | Contents |
 |---|---|
-| `ccfv3_stereotaxic_inskull_mean_25um_template.nii.gz` | Allen average template (uint16) |
-| `ccfv3_stereotaxic_inskull_mean_25um_annotation.nii.gz` | Allen CCFv3 region ids (uint32; same ids and structure tree as the Allen CCFv3 2017 annotation) |
+| `ccfv3_stereotaxic_25um_template.nii.gz` | Allen average template (uint16) |
+| `ccfv3_stereotaxic_25um_annotation.nii.gz` | Allen CCFv3 region ids (uint32; same ids and structure tree as the Allen CCFv3 2017 annotation) |
 
-The NIfTI files are large, so they are distributed with the Zenodo record rather than in git. Rebuild them with [`analysis/build_stereo_atlas.py`](../analysis/build_stereo_atlas.py).
+To rebuild them, run with [`analysis/build_stereo_atlas.py`](../analysis/build_stereo_atlas.py).
 
 ## Coordinates
 
@@ -18,24 +18,21 @@ The NIfTI files are large, so they are distributed with the Zenodo record rather
 
 ## How it was made
 
-Each stereotaxic voxel is mapped to CCF with the mean of two in-skull MRI atlases, then Allen's template and labels are read there. The two atlases are Duke DMBA (Mansour et al. 2025) and Perens et al. 2023, each:
+Each stereotaxic voxel is mapped to CCF, then Allen's template and labels are read there. The map is:
 
-- registered to Allen with about 40 shared regions,
-- rescaled to the Toronto size,
-- aligned to the standard bregma.
-
-The result is close to a single 4.5° tilt in CCF units, within about 0.15 mm.
+- **Shape:** the Duke DMBA in-skull MRI atlas (Mansour et al. 2025), registered to Allen non-rigidly (ANTs, about 40 shared regions), rescaled to the Toronto size and aligned to the standard bregma.
+- **Tilt:** rotated by −1.05° about bregma so that its brain-wide mean coronal tilt is 4.5° in CCF units. That is the mean overall tilt of Duke (5.5°) and Perens et al. 2023 (3.6°). Perens is used for overall tilt only: its final registration to Allen leaves it with Allen's shape and size.
 
 ## Checks
 
 - **Bregma:** the origin maps to the standard bregma exactly.
-- **Region centroids**, per hemisphere, map back to the Allen centroids within 3–54 µm.
-- **Brain extent:** the brain spans about bregma +4.8 to −7.95 mm. These limits are where the Allen volume itself ends, at the olfactory bulb and the brainstem.
+- **Region centroids**, per hemisphere, map back to the Allen centroids within 13–94 µm.
+- **Brain extent:** the brain spans about bregma +4.75 to −7.95 mm. These limits are where the Allen volume itself ends, at the olfactory bulb and the brainstem.
 - **Dorsal brain surface:** about 0.3 mm below the skull plane at bregma, and 0.9 mm at lambda (ML 0.5 mm).
 
 ## Uncertainty
 
-- **Duke vs Perens:** using either atlas alone instead of their mean moves points by a median of about 0.18 mm (90th percentile 0.28 mm).
+- **Shape:** it rests on one in-skull atlas. A version built from the mean of Duke and Perens differs by a median of 0.11 mm (90th percentile 0.18 mm).
 - **Overall tilt:** uncertain by about ±2°, depending on how bregma and lambda are placed.
 - **Bregma:** published estimates differ by up to about 0.5 mm in AP.
 - **Individual animals** differ by a few hundred µm. Check against your own histology.

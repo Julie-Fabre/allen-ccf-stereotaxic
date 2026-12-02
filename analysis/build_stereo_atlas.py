@@ -1,9 +1,9 @@
-"""Step 8. Allen CCFv3 template + annotation resampled into stereotaxic space with the mean in-skull map
-(Duke + Perens, each rescaled to Toronto size, standard bregma). Output NIfTI, 25 um, RAS mm, origin = bregma (skull).
+"""Step 8. Allen CCFv3 template + annotation resampled into stereotaxic space with the Duke-shape map
+(Toronto size, standard bregma, rotated to the mean in-skull tilt of Duke and Perens). Output NIfTI, 25 um, RAS mm, origin = bregma (skull).
 World axes: x = right, y = anterior, z = superior (so depth below bregma skull = -z)."""
 import numpy as np, tifffile, nibabel as nib, os, time
 from scipy import ndimage as ndi
-from mean_transform import mean
+from duke_levelled import levelled as mean
 from config import BG
 BG = BG + 'allen_mouse_25um_v1.2/'
 ann = tifffile.imread(BG + 'annotation.tiff'); ref = tifffile.imread(BG + 'reference.tiff').astype(np.float32)   # [AP, DV, ML] asr, 25 um
@@ -25,5 +25,5 @@ os.makedirs('../atlas', exist_ok=True)
 T = np.clip(np.rint(T), 0, 65535).astype(np.uint16)
 for arr, name in [(A, 'annotation'), (T, 'template')]:
     img = nib.Nifti1Image(arr, aff); img.header.set_xyzt_units('mm'); img.set_qform(aff, 1); img.set_sform(aff, 1)
-    nib.save(img, f'../atlas/ccfv3_stereotaxic_inskull_mean_25um_{name}.nii.gz')
+    nib.save(img, f'../atlas/ccfv3_stereotaxic_25um_{name}.nii.gz')
 print('done', A.shape, f'{time.time()-t0:.0f}s')

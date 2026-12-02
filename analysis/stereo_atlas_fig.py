@@ -1,8 +1,8 @@
 """Figure: preview slices of the stereotaxic Allen atlas."""
 import numpy as np, nibabel as nib, config
 from plot_style import plt, panel
-A = nib.load('../atlas/ccfv3_stereotaxic_inskull_mean_25um_annotation.nii.gz'); ann = np.asarray(A.dataobj); aff = A.affine
-T = np.asarray(nib.load('../atlas/ccfv3_stereotaxic_inskull_mean_25um_template.nii.gz').dataobj).astype(float)
+A = nib.load('../atlas/ccfv3_stereotaxic_25um_annotation.nii.gz'); ann = np.asarray(A.dataobj); aff = A.affine
+T = np.asarray(nib.load('../atlas/ccfv3_stereotaxic_25um_template.nii.gz').dataobj).astype(float)
 x0, y0, z0 = aff[:3, 3]; r = aff[0, 0]
 def edges(L):
     e = np.zeros(L.shape, bool); e[:, 1:] |= L[:, 1:] != L[:, :-1]; e[1:, :] |= L[1:, :] != L[:-1, :]; return e & (L > 0)

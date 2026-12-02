@@ -12,7 +12,7 @@ def grid(ax, cor, hor, title, letter):
 fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.0))
 grid(axs[0], 0, 0, 'Stereotaxic grid', 'a')
 grid(axs[1], 4.5, -4.5, 'Pure rotation', 'b')
-grid(axs[2], 4.5, -6.5, 'Observed (in-skull mean)', 'c')
+grid(axs[2], 4.5, -8.0, 'Observed (Duke shape)', 'c')
 axs[0].plot([], [], c='#0072B2', label='Coronal planes'); axs[0].plot([], [], c='#E69F00', ls='--', label='Horizontal planes')
 axs[0].legend(loc='lower left', bbox_to_anchor=(0.0, -0.25), ncol=2)
 axs[0].text(0, -0.35, 'anterior', fontsize=7, color='0.4'); axs[0].text(4, -0.35, 'posterior', fontsize=7, color='0.4', ha='right')

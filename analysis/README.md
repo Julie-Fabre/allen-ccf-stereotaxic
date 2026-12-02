@@ -23,8 +23,9 @@ Paths are read in [`config.py`](./config.py).
 | 5. Franklin & Paxinos sagittal plates, smooth 2D fit along AP | `FULL=1 python pax_sag_smooth.py 132 134 136 138 140` | `pax_smooth_*.json` |
 | 6. In-skull average profile and its brain-wide mean | `avg_profile.py` | `avg_profile.json` |
 | 7. Size-normalised mean transform vs a single tilt | `mean_transform.py` | printed comparison |
-| 8. Allen CCFv3 resampled into stereotaxic space with the mean map | `build_stereo_atlas.py`, then `check_stereo_atlas.py`, `stereo_atlas_fig.py` | `../atlas/*.nii.gz` |
-| Figures | `summary_fig.py`, `grid_fig.py`, `shear_diagram.py` | `figures/` |
+| 8. Duke-shape map rotated to the mean in-skull tilt (4.5°) | `duke_levelled.py` | `duke_levelled_profile.json` |
+| 9. Allen CCFv3 resampled into stereotaxic space with that map | `build_stereo_atlas.py`, then `check_stereo_atlas.py`, `stereo_atlas_fig.py` | `../atlas/*.nii.gz` |
+| Figures | `summary_fig.py`, `grid_fig.py`, `shear_diagram.py`, `overlay_fig.py` | `figures/` |
 
 Steps 2, 4 and 5 take a few minutes each. To redraw the figures without rerunning them, copy the files in [`results/`](./results) here (and `results/duke_ants_profile.json` to `duke_ants/profile.json`). `grid_fig.py` and `mean_transform.py` also need the Duke lookup grids from step 4 and the label volumes from step 1.
 
