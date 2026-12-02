@@ -2,7 +2,7 @@
 that its brain-wide mean coronal tilt equals the in-skull mean (Duke + Perens overall tilts)."""
 import json, numpy as np
 from scipy.optimize import brentq
-from mean_transform import duke
+from mean_transform import duke, single
 TARGET = json.load(open('avg_profile.json'))['mean']                 # 4.54 deg, CCF units
 BS = np.arange(-7.0, 3.01, 0.25)
 def rot(X, d):                                                        # rotate stereo (AP ant+, DV ventral+) about bregma
@@ -20,3 +20,7 @@ if __name__ == '__main__':
     print(f'levelled Duke: horizontal mean {A[:,1].mean():.2f}; front (> +1) coronal {A[BS>1,0].mean():.1f} horizontal {A[BS>1,1].mean():.1f}; hindbrain (< -4) coronal {A[BS<-4,0].mean():.1f} horizontal {A[BS<-4,1].mean():.1f}')
     print('bregma ->', np.round(levelled(np.zeros((1, 3)))[0], 3))
     json.dump(dict(delta=DELTA, b=BS.tolist(), cor=A[:, 0].tolist(), hor=A[:, 1].tolist()), open('duke_levelled_profile.json', 'w'))
+    # how far a single tilt (Toronto scaling + 5.3 deg after scaling) lands from this map, in stereotaxic mm
+    rng = np.random.default_rng(0); X = np.c_[rng.uniform(0.3, 3, 40000), rng.uniform(-7.5, 3.5, 40000), rng.uniform(0.5, 6, 40000)]
+    d = (levelled(X) - single(X)) * np.array([0.952, 1.031, 0.885]); n = np.linalg.norm(d[np.isfinite(d).all(1)], axis=1)
+    print(f'single tilt vs this map: median {np.median(n):.2f} mm, 90th percentile {np.percentile(n, 90):.2f} mm')
