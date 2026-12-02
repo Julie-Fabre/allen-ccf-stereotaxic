@@ -1,27 +1,28 @@
-# Allen CCFv3 in stereotaxic coordinates (Duke shape, in-skull mean tilt)
+# Allen CCFv3 in stereotaxic coordinates
 
-The Allen CCFv3 average template and annotation, resampled into stereotaxic coordinates.
+The Allen CCFv3 template and region labels, resampled so that the origin is bregma at the skull and distances are stereotaxic mm. Use it to read bregma coordinates for any Allen region directly, without applying a tilt and scaling yourself.
 
 | File | Contents |
 |---|---|
 | `ccfv3_stereotaxic_25um_template.nii.gz` | Allen average template (uint16) |
-| `ccfv3_stereotaxic_25um_annotation.nii.gz` | Allen CCFv3 region ids (uint32; same ids and structure tree as the Allen CCFv3 2017 annotation) |
+| `ccfv3_stereotaxic_25um_annotation.nii.gz` | Allen region ids (uint32; same ids and structure tree as the Allen CCFv3 2017 annotation) |
 
-To rebuild them, run with [`analysis/build_stereo_atlas.py`](../analysis/build_stereo_atlas.py).
+Rebuild with [`analysis/build_stereo_atlas.py`](../analysis/build_stereo_atlas.py).
 
 ## Coordinates
 
 - 25 µm isotropic. World axes are RAS in mm: x = right, y = anterior, z = up.
 - The origin (0, 0, 0) is bregma at the skull surface, so depth below bregma is −z.
 - Bregma is the standard estimate used by the planning tools: CCF 10 µm voxel ML 570.5, AP 520, DV 44.
-- Size is the Toronto MRI scaling (Qiu et al. 2018).
 
 ## How it was made
 
-Each stereotaxic voxel is mapped to CCF, then Allen's template and labels are read there. The map is:
+Each stereotaxic point is mapped to the CCF, and Allen's template and labels are read there. The map combines:
 
-- **Shape:** the Duke DMBA in-skull MRI atlas (Mansour et al. 2025), registered to Allen non-rigidly (ANTs, about 40 shared regions), rescaled to the Toronto size and aligned to the standard bregma.
-- **Tilt:** rotated by −1.05° about bregma so that its brain-wide mean coronal tilt is 4.5° in CCF units. That is the mean overall tilt of Duke (5.5°) and Perens et al. 2023 (3.6°). Perens is used for overall tilt only: its final registration to Allen leaves it with Allen's shape and size.
+- **Size:** Toronto in-skull MRI scaling (Qiu et al. 2018).
+- **Shape:** the Duke in-skull MRI atlas (Mansour et al. 2025), mapped onto Allen non-rigidly (ANTs). Duke is used because it was built without Allen, so its shape is an independent measurement.
+- **Tilt:** Duke is rotated by 1° so its average coronal tilt is 4.5°, the mean of Duke (5.5°) and Perens et al. 2023 (3.6°). The two disagree because bregma and lambda are hard to place, so we average them. Perens is used only for this tilt: its brains were registered to Allen when its template was built, so its shape is Allen's.
+- **Bregma:** the standard estimate, as above.
 
 ## Checks
 
@@ -32,7 +33,7 @@ Each stereotaxic voxel is mapped to CCF, then Allen's template and labels are re
 
 ## Uncertainty
 
-- **Shape:** it rests on one in-skull atlas. A version built from the mean of Duke and Perens differs by a median of 0.11 mm (90th percentile 0.18 mm).
+- **Shape:** comes from one in-skull atlas. Using the Duke–Perens mean shape instead moves points by a median of 0.11 mm (90th percentile 0.18 mm).
 - **Overall tilt:** uncertain by about ±2°, depending on how bregma and lambda are placed.
 - **Bregma:** published estimates differ by up to about 0.5 mm in AP.
 - **Individual animals** differ by a few hundred µm. Check against your own histology.
