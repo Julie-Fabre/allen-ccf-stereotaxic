@@ -1,65 +1,44 @@
-"""2x2: Paxinos sagittal plate, Duke, Perens, and the recommended transform, each with its 1 mm stereotaxic grid
-(solid coronal, dashed horizontal) and brain outline, warped onto the same Allen sagittal slice."""
+"""Allen in each stereotaxic frame, with a straight 1 mm grid (solid: coronal planes; dashed: horizontal planes).
+(a) Allen CCF, bregma-relative; (b) Allen scaled to in-skull size (Toronto); (c-e) Allen warped to fit Franklin & Paxinos,
+Duke and Perens, with that atlas's own brain outline; (f) the stereotaxic Allen atlas (Duke shape, 4.5° mean tilt).
+Sagittal, about 1 mm lateral. x axis: bregma AP, anterior to the left."""
 import os, json, numpy as np
-from plot_style import plt, panel
-from scipy import ndimage as ndi
-from scipy.interpolate import RegularGridInterpolator as RGI
 os.environ['FULL'] = '1'
-import pax_sag as PS, pax_sag_smooth as SS
+from scipy.interpolate import RegularGridInterpolator as RGI
+from plot_style import plt, panel
+import atlas_slices as S
+import pax_sag_smooth as SS
 from shear_profile import forward
-import config
-tv = config.allen_template_25um()
-J = json.load(open('pax_smooth_136.json')); Pp = np.array(J['P']); LAT = J['lat']            # 0.96 mm
-img = tv[:, :, int(round((5.7 + LAT) / 0.025))].T
-m = json.load(open('avg_profile.json'))['mean']
+from duke_levelled import levelled
+LAT = S.LAT
+Pp = np.array(json.load(open(f'pax_smooth_{S.PAGE}.json'))['P'])
 Z = np.load('duke_ants/duke_lookup.npz')
 b2c = RGI((Z['breg_ml'], Z['breg_ap'], Z['breg_dv']), Z['breg2ccf'], bounds_error=False, fill_value=np.nan)
-c2b = RGI((Z['ccf_ml'], Z['ccf_ap'], Z['ccf_dv']), Z['ccf2breg'], bounds_error=False, fill_value=np.nan)
 fP = forward('perens')
-# --- grid mappers: (bregma AP anterior+, DV below skull) -> Allen mm (AP, DV) on this slice ---
-def g_pax(b, d): Y = SS.mapping(Pp, np.c_[-b, d]); return Y[:, 0], Y[:, 1]
-def g_duke(b, d): C = b2c(np.c_[np.full(len(b), LAT), b, d]) / 100; return C[:, 1], C[:, 2]
-def g_per(b, d): Y = fP(np.c_[6.75 - b, 0.4 + d, np.full(len(b), 5.675 + LAT)]); return Y[:, 0], Y[:, 1]
-def g_rec(b, d):
-    S = np.array([1.031, 0.885]); r = np.radians(m); R = np.array([[np.cos(r), -np.sin(r)], [np.sin(r), np.cos(r)]])
-    Y = (np.c_[-b, d] / S) @ R + np.array([5.20, 0.44]); return Y[:, 0], Y[:, 1]
-# --- outlines in Allen coordinates ---
-_, Opax, _ = PS.plate(136); Opax = Opax[(Opax[:, 0] > SS.NODES[0]) & (Opax[:, 0] < SS.NODES[-1])]
-Ypax = SS.mapping(Pp, Opax)
-ap = np.arange(0, 13.2, 0.025); dv = np.arange(0, 8.0, 0.025); AP, DV = np.meshgrid(ap, dv)
-Dl = np.load('cls_duke.npy') > 0
-Q = c2b(np.c_[np.full(AP.size, 570 + LAT * 100), AP.ravel() * 100, DV.ravel() * 100])
-k = np.rint((8.0385 - Q[:, 2]) / 0.03); j = np.rint((11.9575 + Q[:, 1]) / 0.03); i = np.rint((5.6175 - Q[:, 0]) / 0.03)
-ok = np.isfinite(k) & (k >= 0) & (k < Dl.shape[0]) & (j >= 0) & (j < Dl.shape[1]) & (i >= 0) & (i < Dl.shape[2])
-md = np.zeros(AP.size, bool); md[ok] = Dl[k[ok].astype(int), j[ok].astype(int), i[ok].astype(int)]; md = md.reshape(AP.shape)
-def perens_inverse(Y):                    # Allen mm [AP,DV,ML] -> Perens mm, inverting the blended block affines
-    B = json.load(open('tilt_perens_0.6.json')); Bk = B['blocks']
-    c = np.array([x['tgt_ap'] for x in Bk]); As = np.array([x['A'] for x in Bk]); ts = np.array([x['t'] for x in Bk])
-    X = (Y - np.array(B['t0'])) @ np.linalg.inv(np.array(B['A0'])).T
-    for _ in range(6):
-        a_ = np.clip(X[:, 0], c[0], c[-1]); i_ = np.clip(np.searchsorted(c, a_) - 1, 0, len(c) - 2)
-        w = ((a_ - c[i_]) / (c[i_ + 1] - c[i_]))[:, None, None]
-        A_ = As[i_] * (1 - w) + As[i_ + 1] * w; t_ = ts[i_] * (1 - w[:, :, 0]) + ts[i_ + 1] * w[:, :, 0]
-        X = np.einsum('nij,nj->ni', np.linalg.inv(A_), Y - t_)
-    return X
-Pl = np.load('cls_perens.npy') > 0
-Xp = perens_inverse(np.c_[AP.ravel(), DV.ravel(), np.full(AP.size, 5.7 + LAT)]) / 0.025
-mp = ndi.map_coordinates(Pl.astype(np.uint8), Xp.T, order=0, mode='constant', cval=0).reshape(AP.shape) > 0
-def outline_pts(mask):
-    e = mask & ~ndi.binary_erosion(mask); r, c = np.nonzero(e); return c * 0.025, r * 0.025
-PANELS = [('Paxinos (sagittal plate)', g_pax, (Ypax[:, 0], Ypax[:, 1]), '#e08a3a', (-8.0, 4.0)),
-          ('Duke MRI', g_duke, md, '#ffc21a', (-7.5, 4.0)),
-          ('Perens MRI', g_per, mp, '#5ab4ff', (-7.5, 4.0)),
-          (f'Single tilt ({m:.1f}°)', g_rec, None, '#ffffff', (-8.0, 4.0))]
-fig, axs = plt.subplots(2, 2, figsize=(7.0, 4.4))
-for n, (ax, (title, g, out, col, (blo, bhi))) in enumerate(zip(axs.ravel(), PANELS)):
-    ax.imshow(np.clip(img / 450, 0, 1), cmap='gray', extent=[0, 13.2, 8, 0], vmin=-0.1, vmax=1.05)
-    if isinstance(out, np.ndarray): ax.contour(AP, DV, ndi.binary_opening(out, iterations=2).astype(float), [0.5], colors=[col], linewidths=0.8)
-    elif out is not None: ax.scatter(out[0], out[1], s=0.3, c=col, lw=0)
-    for b in np.arange(np.ceil(blo), bhi + 0.01, 1.0):
-        x, y = g(np.full(60, b), np.linspace(0, 6.5, 60)); ax.plot(x, y, c=col, lw=0.7)
-    for d in np.arange(0, 7.01, 1.0):
-        x, y = g(np.linspace(blo - 0.5, bhi + 0.5, 90), np.full(90, d)); ax.plot(x, y, c=col, lw=0.5, ls='--')
-    ax.set_xlim(0, 13.2); ax.set_ylim(8, -0.3); ax.axis('off'); ax.set_title(title, loc='left'); panel(ax, 'abcd'[n])
-    ax.plot([0.5, 2.5], [7.6, 7.6], c='w', lw=1.5)
+# stereotaxic (bregma AP anterior+, depth) -> Allen CCF mm (AP, DV)
+def g_allen(b, d):  return S.BREGMA[0] - b, S.BREGMA[1] + d
+def g_scaled(b, d): Y = S.from_scaled(np.c_[-b, d]); return Y[:, 0], Y[:, 1]
+def g_pax(b, d):    Y = SS.mapping(Pp, np.c_[-b, d]); return Y[:, 0], Y[:, 1]
+def g_duke(b, d):   C = b2c(np.c_[np.full(len(b), LAT), b, d]) / 100; return C[:, 1], C[:, 2]
+def g_per(b, d):    Y = fP(np.c_[6.75 - b, 0.4 + d, np.full(len(b), 5.675 + LAT)]); return Y[:, 0], Y[:, 1]
+def g_atlas(b, d):  C = levelled(np.c_[np.full(len(b), LAT), b, d]); return C[:, 1], C[:, 2]
+BX = np.arange(5.8, -9.21, -0.025); DY = np.arange(-1.2, 8.21, 0.025); BB, DD = np.meshgrid(BX, DY)
+PANELS = [('Allen CCF', g_allen, None, 'w'),
+          ('Allen scaled to in-skull size (Toronto MRI)', g_scaled, None, 'w'),
+          ('Allen warped to fit Franklin & Paxinos', g_pax, S.paxinos()[1], S.COL['pax']),
+          ('Allen warped to fit Duke MRI', g_duke, S.mri('duke')[1], S.COL['duke']),
+          ('Allen warped to fit Perens MRI', g_per, S.mri('perens')[1], S.COL['perens']),
+          ('Stereotaxic Allen atlas (this repository)', g_atlas, None, S.COL['single'])]
+fig, axs = plt.subplots(3, 2, figsize=(7.2, 7.4), sharex=True, sharey=True); axs = axs.ravel()
+for n, (ax, (title, g, O, col)) in enumerate(zip(axs, PANELS)):
+    ap, dv = g(BB.ravel(), DD.ravel())
+    ok = np.isfinite(ap) & np.isfinite(dv); v = np.zeros(ap.size); v[ok] = S.allen_at(ap[ok], dv[ok])
+    ax.imshow(v.reshape(BB.shape), cmap='gray', extent=[BX[0], BX[-1], DY[-1], DY[0]], vmin=-0.05, vmax=1.05)
+    if O is not None: ax.scatter(-O[:, 0], O[:, 1], s=0.3, c=col, lw=0, rasterized=True)
+    for b in np.arange(5, -9, -1.0): ax.plot([b, b], [0, 7], c=col, lw=1.2 if b == 0 else 0.5, alpha=0.8)
+    for d in np.arange(0, 7.01, 1.0): ax.plot([5, -8], [d, d], c=col, lw=0.5, ls='--', alpha=0.8)
+    ax.set_xlim(BX[0], BX[-1]); ax.set_ylim(DY[-1], DY[0]); ax.set_aspect('equal')
+    ax.set_xticks(np.arange(4, -9, -2)); ax.set_yticks(np.arange(0, 8, 2))
+    ax.set_xlabel('AP from bregma (mm)'); ax.set_ylabel('depth (mm)')
+    ax.set_title(title, loc='left'); panel(ax, 'abcdef'[n]); ax.label_outer()
 fig.tight_layout(); fig.savefig('figures/grid_summary.png'); print('ok')

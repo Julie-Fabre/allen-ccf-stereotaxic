@@ -25,7 +25,7 @@ Paths are read in [`config.py`](./config.py).
 | 7. Size-normalised mean transform vs a single tilt | `mean_transform.py` | printed comparison |
 | 8. Duke-shape map rotated to the mean in-skull tilt (4.5°) | `duke_levelled.py` | `duke_levelled_profile.json` |
 | 9. Allen CCFv3 resampled into stereotaxic space with that map | `build_stereo_atlas.py`, then `check_stereo_atlas.py`, `stereo_atlas_fig.py` | `../atlas/*.nii.gz` |
-| Figures | `summary_fig.py`, `grid_fig.py`, `shear_diagram.py`, `overlay_fig.py` | `figures/` |
+| Figures | `summary_fig.py`, `grid_fig.py`, `shear_diagram.py`, `overlay_fig.py` (slice helpers in `atlas_slices.py`) | `figures/` |
 
 Steps 2, 4 and 5 take a few minutes each. To redraw the figures without rerunning them, copy the files in [`results/`](./results) here (and `results/duke_ants_profile.json` to `duke_ants/profile.json`). `grid_fig.py` and `mean_transform.py` also need the Duke lookup grids from step 4 and the label volumes from step 1.
 
