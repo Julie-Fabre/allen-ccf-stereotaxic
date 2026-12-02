@@ -1,5 +1,6 @@
 # The Allen CCF is not a stereotaxic atlas
 
+<<<<<<< HEAD
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24667254.svg)](https://doi.org/10.5281/zenodo.24667254)
 
 Probe-planning tools (Neuropixels Trajectory Explorer, Pinpoint, HERBS, pixelmap) work in the Allen CCF. But the CCF isn't in stereotaxic space, so a target planned in Allen can land in the wrong place.
@@ -7,6 +8,13 @@ Probe-planning tools (Neuropixels Trajectory Explorer, Pinpoint, HERBS, pixelmap
 ## The problem
 
 <img src="./images/overlay_allen.png" width="60%">
+=======
+Probe-planning tools (Neuropixels Trajectory Explorer, Pinpoint, HERBS, pixelmap) work in the Allen CCF, but the CCF isn't in stereotaxic space. It has no bregma or lambda, it is about 13% taller in DV than a live brain, and it isn't levelled on bregma and lambda, so its coronal planes are tilted relative to stereotaxic ones. The tools correct for this with a scaling and a tilt. This repository measures that tilt against brains imaged inside the skull, and provides a stereotaxic version of the Allen atlas.
+
+
+- **[An approximated stereotaxic Allen atlas](./atlas):** the Allen CCFv3 template and region labels resampled into bregma coordinates (25 µm, NIfTI).
+- **[The analysis code](./analysis)** 
+>>>>>>> 92a9e733137d15cf922df86ba831738e0668a21d
 
 *Stereotaxic atlases fitted onto the Allen template. The box and grid are each atlas's own stereotaxic frame (1 mm), drawn where they land on Allen. Fitted on bregma +3.5 to −4 mm; sagittal, about 1 mm lateral.*
 
@@ -62,6 +70,7 @@ Brains differ by a few hundred µm from animal to animal, whatever reference you
 
 *Sagittal (a) and coronal (b–d) slices of the stereotaxic atlas, with Allen region outlines. Coordinates are mm from bregma at the skull; the pink lines in (a) mark bregma.*
 
+<<<<<<< HEAD
 **2. Or set a single tilt and scaling in your planning tool.**
 
 > - **Bregma:** the standard estimate (CCF 10 µm voxel ML 570.5, AP 520, DV 44).
@@ -85,6 +94,17 @@ Only references that measured the brain independently of Allen are used. Anythin
 | [Toronto MRI](https://www.nature.com/articles/s41467-018-04921-2) | MRI of brains in the skull. | Size |
 | [IBL probe tracks](https://elifesciences.org/articles/100840) | Planned vs histology-reconstructed tracks. | Check |
 | Franklin & Paxinos | Drawn sections from one brain. | Check |
+=======
+The Allen CCFv3 template and labels, resampled so that the origin is bregma at the skull and distances are stereotaxic mm.
+
+- **Scaling:** in-skull MRI (Toronto, Qiu et al. 2018).
+- **Shape and tilt:** the average of two in-skull MRI atlases.
+- **Bregma:** the standard estimate.
+- **Labels:** Allen's region ids, so Allen's structure tree works unchanged.
+
+Files, coordinates, checks and licence (CC BY-NC-SA 4.0) are in [`atlas/README.md`](./atlas/README.md).
+
+>>>>>>> 92a9e733137d15cf922df86ba831738e0668a21d
 
 - **Tilt = 4.5°:** the mean of Duke (5.5°) and Perens (3.6°). They differ because bregma and lambda are hard to place on a skull, so neither is clearly better. Overall tilt is uncertain by about ±2°.
 - **Atlas shape = Duke:** Duke is the only in-skull atlas built without Allen, so it is the only one whose shape tells us something. It is rotated by 1° to match the 4.5° mean.
@@ -93,19 +113,15 @@ Only references that measured the brain independently of Allen are used. Anythin
 ## Notes
 
 - **Units.** Angles are measured in the Allen CCF before rescaling. Tools that tilt after rescaling need a larger number: tan(tool angle) = tan(Allen angle) × AP scale ÷ DV scale.
+<<<<<<< HEAD
 - **Caveats.** Only two in-skull datasets, both averages of adult C57BL/6 mice.
 - **Methods.** Duke and Perens were registered to Allen in 3D using about 40 shared regions; Duke was also mapped non-rigidly (ANTs). Paxinos sagittal plates (lateral 0.48–1.44 mm) were fitted in 2D with a tilt that varies smoothly along AP. Details in [`analysis/`](./analysis); the Paxinos atlas is copyrighted and not included.
+=======
+- **Scaling.** Duke agrees with the Toronto DV scaling (0.890 vs 0.885). Perens can't be used for size: its final registration to Allen leaves it at Allen's size.
+- **Caveats.** There are only two in-skull datasets, both averages of adult C57BL/6 mice. Overall tilt is uncertain by about ±2°, depending on how bregma and lambda are placed. Individual animals vary by a few hundred µm.
+- **Methods.** The in-skull atlases were registered to Allen in 3D using about 40 shared regions, with Duke also mapped non-rigidly (ANTs).
+>>>>>>> 92a9e733137d15cf922df86ba831738e0668a21d
 
-## How to cite
-
-> Fabre J. *The Allen CCF is not a stereotaxic atlas: tilt and scaling between the Allen CCF and stereotaxic coordinates.* Zenodo. https://doi.org/10.5281/zenodo.24667254
-
-Please also cite the sources:
-- [Wang et al. 2020](https://doi.org/10.1016/j.cell.2020.04.007) (Allen CCFv3)
-- [Mansour et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042906/) (Duke DMBA)
-- [Perens et al. 2023](https://doi.org/10.1007/s12021-023-09623-9)
-- [Qiu et al. 2018](https://www.nature.com/articles/s41467-018-04921-2)
-- [IBL et al. 2025](https://elifesciences.org/articles/100840)
 
 ## License
 
